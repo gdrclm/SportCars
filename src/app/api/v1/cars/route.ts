@@ -1,0 +1,1 @@
+import {NextResponse} from 'next/server';import {cars} from '@/lib/catalog';export function GET(){return NextResponse.json({data:cars.map(({id,slug,name,tagline,priceRub,status,image})=>({id,slug,name,tagline,priceRub,status,image}))});}
