@@ -1,0 +1,8 @@
+generator client { provider = "prisma-client-js" }
+datasource db { provider = "postgresql" url = env("DATABASE_URL") }
+enum Availability { IN_STOCK PREORDER RESERVED UNAVAILABLE }
+enum OrderStatus { NEW CONFIRMED CANCELLED COMPLETED }
+model Product { id String @id @default(cuid()) slug String @unique name String description String @default("") category String @default("CAR") priceRub Int status Availability @default(PREORDER) published Boolean @default(false) createdAt DateTime @default(now()) updatedAt DateTime @updatedAt media ProductMedia[] orderItems OrderItem[] }
+model ProductMedia { id String @id @default(cuid()) productId String product Product @relation(fields:[productId],references:[id],onDelete:Cascade) url String type String @default("IMAGE") position Int @default(0) }
+model Order { id String @id @default(cuid()) orderNumber String @unique status OrderStatus @default(NEW) customerName String customerPhone String customerEmail String? createdAt DateTime @default(now()) items OrderItem[] }
+model OrderItem { id String @id @default(cuid()) orderId String productId String quantity Int @default(1) priceSnapshotRub Int order Order @relation(fields:[orderId],references:[id]) product Product @relation(fields:[productId],references:[id]) }

@@ -1,5 +1,31 @@
-# SportCars
+# SportCars — стартовый проект
 
-Mobile-first sports car storefront. Four models in a 2×2 grid, no customer authentication.
+Mobile-first витрина спортивных автомобилей. **Ровно 4 демонстрационные модели, 2 × 2 карточки.** Покупатели не регистрируются.
 
-See the application files and setup below.
+## Стек
+Next.js 15 (App Router), React 19, TypeScript, Redux Toolkit, Prisma, PostgreSQL, CSS. Предусмотрен REST API.
+
+## Быстрый запуск
+```bash
+npm install
+cp .env.example .env
+docker compose up -d
+npx prisma db push
+npm run db:seed
+npm run dev
+```
+Открыть http://localhost:3000 .
+
+## Реализовано
+- Главная — 4 карточки, 2 колонки; красно-чёрный mobile-first.
+- Отдельная страница каждой модели с галереей, двумя видеослотами, характеристиками.
+- Redux-корзина с сохранением в localStorage, без аккаунтов.
+- GET /api/v1/cars; GET /api/v1/cars/:slug; POST /api/v1/cart/validate.
+- Prisma схема для товаров и заказов и демо seed.
+- Заглушки автомобилей в SVG: реальные фото, названия, цены, видео и характеристики необходимо заменить данными клиента.
+
+## Важно
+Публичная витрина пока использует статичный демокаталог; Prisma схема подготовлена для следующего этапа подключения БД к публичным запросам. Оформление заказов, платёжные операции, админка, электронное подписание договоров и гарантии **не подключены**. Кнопка оформления в корзине отключена намеренно. Никогда не используйте демоцены для настоящих сделок.
+
+## Проверки
+`npm run lint` — TypeScript; `npm run build` — production build. После подключения провайдеров нужны интеграционные/E2E тесты.
