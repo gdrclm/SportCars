@@ -32,9 +32,9 @@ export async function getStorefront(): Promise<Car[]> {
       priceRub: true,
       specs: true,
       media: {
-        where: { type: 'IMAGE' },
+        where: { type: { in: ['IMAGE', 'VIDEO'] } },
         orderBy: [{ position: 'asc' }, { id: 'asc' }],
-        select: { url: true },
+        select: { url: true, type: true },
       },
     },
   });
@@ -43,7 +43,8 @@ export async function getStorefront(): Promise<Car[]> {
     const product = bySlug.get(car.slug);
     if (!product) return [];
 
-    const photos = product.media.map(photo => photo.url);
+    const photos = product.media.filter(media => media.type === 'IMAGE').map(media => media.url);
+    const videos = product.media.filter(media => media.type === 'VIDEO').map(media => media.url);
     const specs = specsFormat.safeParse(product.specs);
     return [{
       ...car,
@@ -55,6 +56,7 @@ export async function getStorefront(): Promise<Car[]> {
       specs: specs.success ? specs.data : car.specs,
       image: photos[0] ?? car.image,
       gallery: photos.length ? photos : car.gallery,
+      videoUrls: product.media.length ? videos : car.videoUrls,
     }];
   });
 }

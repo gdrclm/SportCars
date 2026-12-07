@@ -16,9 +16,13 @@ export function CarCard({ car }: { car: Car }) {
         <Image src={car.image} alt={car.name} width={760} height={520} sizes="(max-width: 1180px) 50vw, 570px" className="car-photo" />
         <h2>{car.name}</h2>
       </Link>
-      <button className="primary" type="button" disabled={!available} onClick={() => dispatch(addCar(car.id))}>
-        {available ? 'КУПИТЬ' : availabilityLabels[car.priceRub > 0 ? car.status : 'UNAVAILABLE']}
-      </button>
+      {available ? (
+        <button className="primary" type="button" onClick={() => dispatch(addCar(car.id))}>
+          КУПИТЬ
+        </button>
+      ) : (
+        <p className="card-availability">{car.priceRub > 0 ? availabilityLabels[car.status] : 'Цена уточняется'}</p>
+      )}
     </article>
   );
 }
