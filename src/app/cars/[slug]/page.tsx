@@ -31,7 +31,7 @@ export default async function CarPage({ params }: { params: Promise<{ slug: stri
   return (
     <div className="product-page">
       <div className="back-row"><Link href="/">‹ Каталог автомобилей</Link></div>
-      <Gallery images={car.gallery} name={car.name} />
+      <Gallery key={car.slug} images={car.gallery} name={car.name} />
       <header className="detail-heading">
         <h1>{car.name}</h1>
         {car.tagline && <p>{car.tagline}</p>}

@@ -57,12 +57,15 @@ export function StorefrontShell({ children }: { children: ReactNode }) {
   const drawer = useRef<HTMLDialogElement>(null);
   const contact = useRef<HTMLDialogElement>(null);
   const message = useRef<HTMLTextAreaElement>(null);
+  const drafts = useRef(new Map<string, string>());
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [contactModel, setContactModel] = useState('');
   const [contactChannel, setContactChannel] = useState('');
   const [requestText, setRequestText] = useState('');
-  const [copyStatus, setCopyStatus] = useState('');
+  const [requestStatus, setRequestStatus] = useState('');
+  const [contactOpen, setContactOpen] = useState(false);
+  const [canShare, setCanShare] = useState(false);
 
   useEffect(() => {
     const media = window.matchMedia(mobileQuery);
@@ -72,6 +75,29 @@ export function StorefrontShell({ children }: { children: ReactNode }) {
     media.addEventListener('change', closeAtDesktop);
     return () => media.removeEventListener('change', closeAtDesktop);
   }, []);
+
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    const dialog = contact.current;
+    if (!contactOpen || !viewport || !dialog) return;
+
+    function positionOverKeyboard() {
+      if (!viewport || !dialog || Math.abs(viewport.scale - 1) > .05) return;
+      const bottom = Math.max(0, window.innerHeight - viewport.offsetTop - viewport.height);
+      dialog.style.setProperty('--contact-bottom', `${bottom}px`);
+      dialog.style.setProperty('--contact-height', `${viewport.height}px`);
+    }
+
+    positionOverKeyboard();
+    viewport.addEventListener('resize', positionOverKeyboard);
+    viewport.addEventListener('scroll', positionOverKeyboard);
+    return () => {
+      viewport.removeEventListener('resize', positionOverKeyboard);
+      viewport.removeEventListener('scroll', positionOverKeyboard);
+      dialog.style.removeProperty('--contact-bottom');
+      dialog.style.removeProperty('--contact-height');
+    };
+  }, [contactOpen]);
 
   function closeDrawer() {
     if (drawer.current?.open) drawer.current.close();
@@ -106,21 +132,33 @@ export function StorefrontShell({ children }: { children: ReactNode }) {
     closeDrawer();
     setContactModel(model ?? '');
     setContactChannel(channel ?? '');
-    setCopyStatus('');
-    setRequestText(model
+    setRequestStatus('');
+    setCanShare(typeof navigator.share === 'function');
+    setRequestText(drafts.current.get(model ?? '') ?? (model
       ? `Здравствуйте! Интересует ${model}. Подскажите, пожалуйста, цену, наличие и условия покупки.`
-      : 'Здравствуйте! Хотел бы уточнить информацию о моделях Ghost Rabbit и комплектующих.');
+      : 'Здравствуйте! Хотел бы уточнить информацию о моделях Ghost Rabbit и комплектующих.'));
     contact.current?.showModal();
+    setContactOpen(true);
   }
 
   async function copyRequest() {
     try {
-      await navigator.clipboard.writeText(requestText);
-      setCopyStatus('Запрос скопирован.');
+      await navigator.clipboard.writeText(requestText.trim());
+      setRequestStatus('Запрос скопирован.');
     } catch {
       message.current?.focus();
       message.current?.select();
-      setCopyStatus('Текст выделен. Скопируйте его вручную.');
+      setRequestStatus('Текст выделен. Скопируйте его вручную.');
+    }
+  }
+
+  async function shareRequest() {
+    try {
+      await navigator.share({ text: requestText.trim() });
+    } catch (error) {
+      if (!(error instanceof Error && error.name === 'AbortError')) {
+        setRequestStatus('Скопируйте запрос, чтобы отправить его через мессенджер.');
+      }
     }
   }
 
@@ -189,22 +227,40 @@ export function StorefrontShell({ children }: { children: ReactNode }) {
         </div>
       </dialog>
 
-      <dialog className="contact-dialog" ref={contact} aria-labelledby="contact-title" onClick={closeOnBackdrop}>
-        <div className="contact-body">
-          <button className="iconbtn dialog-close" type="button" aria-label="Закрыть" onClick={() => contact.current?.close()}>
+      <dialog
+        className="contact-dialog"
+        ref={contact}
+        aria-labelledby="contact-title"
+        onClick={closeOnBackdrop}
+        onClose={() => {
+          if (!contact.current?.open) setContactOpen(false);
+        }}
+      >
+        <header className="contact-header">
+          <h2 id="contact-title">{contactModel ? 'Запрос по модели' : 'Связаться с продавцом'}</h2>
+          {contactModel && <p className="contact-model">{contactModel}</p>}
+          <button autoFocus className="iconbtn dialog-close" type="button" aria-label="Закрыть" onClick={() => contact.current?.close()}>
             <StorefrontIcon name="close" />
           </button>
-          <p className="eyebrow">REDLINE / Связь</p>
-          <h2 id="contact-title">{contactModel ? 'Запрос по модели' : 'Контакты'}</h2>
-          {contactModel && <p>{contactModel}</p>}
-          <p>{contactChannel ? `Канал «${contactChannel}» пока не подключён.` : 'Каналы связи с продавцом пока не указаны.'}</p>
-          <label htmlFor="contact-message">Текст запроса</label>
+        </header>
+        <div className="contact-body">
+          <p className="contact-note">
+            {contactChannel ? `Контакт для канала «${contactChannel}» пока не указан.` : 'Подготовьте запрос для отправки продавцу в мессенджере.'}
+          </p>
+          <label htmlFor="contact-message">Сообщение</label>
           <textarea id="contact-message" ref={message} value={requestText} onChange={event => {
-            setRequestText(event.target.value);
-            setCopyStatus('');
+            const text = event.target.value;
+            drafts.current.set(contactModel, text);
+            setRequestText(text);
+            setRequestStatus('');
           }} />
-          <button type="button" className="primary" onClick={copyRequest}>Скопировать запрос</button>
-          <span className="copy-status" role="status">{copyStatus}</span>
+        </div>
+        <div className="contact-footer">
+          <div className="contact-actions">
+            <button type="button" className="primary" aria-label="Скопировать запрос" onClick={copyRequest} disabled={!requestText.trim()}>Скопировать</button>
+            {canShare && <button type="button" className="secondary" onClick={shareRequest} disabled={!requestText.trim()}>Поделиться</button>}
+          </div>
+          <p className="copy-status" role="status">{requestStatus}</p>
         </div>
       </dialog>
     </StorefrontUI.Provider>
