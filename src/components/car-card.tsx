@@ -13,7 +13,7 @@ export function CarCard({ car }: { car: Car }) {
   return (
     <article className="car-card">
       <Link href={`/cars/${car.slug}`} className="car-card-link">
-        <Image src={car.image} alt={car.name} width={760} height={520} className="car-photo" />
+        <Image src={car.image} alt={car.name} width={760} height={520} sizes="(max-width: 1180px) 50vw, 570px" className="car-photo" />
         <h2>{car.name}</h2>
       </Link>
       <button className="primary" type="button" disabled={!available} onClick={() => dispatch(addCar(car.id))}>

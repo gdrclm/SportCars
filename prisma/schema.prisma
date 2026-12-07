@@ -31,6 +31,8 @@ model Product {
   id          String         @id @default(cuid())
   slug        String         @unique
   name        String
+  tagline     String?
+  specs       Json?
   description String         @default("")
   category    String         @default("CAR")
   priceRub    Int
