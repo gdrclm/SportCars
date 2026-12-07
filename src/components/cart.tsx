@@ -17,35 +17,44 @@ export function Cart({ cars, checkoutEnabled }: { cars: Car[]; checkoutEnabled: 
   const canCheckout = items.every(({ car }) => car && canOrder(car));
 
   return (
-    <div className="wrap cart-page">
-      <h1>Корзина</h1>
+    <div className="cart-page">
+      <div className="back-row"><Link href="/">‹ Каталог автомобилей</Link></div>
+      <div className="sectionhead">
+        <div><div className="eyebrow">Покупка</div><h1>Корзина</h1></div>
+        <span className="result-count">{items.length} авто</span>
+      </div>
       {items.length === 0 ? (
-        <>
-          <p>Корзина пуста.</p>
-          <Link className="primary link-button" href="/">В каталог</Link>
-        </>
+        <div className="empty">
+          <h2>Корзина пуста</h2>
+          <Link className="primary" href="/">К автомобилям</Link>
+        </div>
       ) : (
         <>
-          <div className="cart-list">
+          <div className="cart-items">
             {items.map(({ id, car }) => (
-              <article key={id} className="cart-item">
-                {car && <Image src={car.image} alt="" width={180} height={130} />}
-                <div>
-                  {car ? <Link href={`/cars/${car.slug}`}>{car.name}</Link> : <strong>Модель снята с публикации</strong>}
-                  <p>{car && canOrder(car) ? formatRub(car.priceRub) : 'Недоступна для заказа'}</p>
-                  <button className="text-button" type="button" onClick={() => dispatch(removeCar(id))}>
-                    Удалить
-                  </button>
+              <article key={id} className={car ? 'cart-item' : 'cart-item cart-item-unavailable'}>
+                {car && (
+                  <Link href={`/cars/${car.slug}`} className="cart-photo car-media" aria-label={car.name}>
+                    <Image src={car.image} alt="" fill sizes="(max-width: 760px) 40vw, 220px" className="real-photo" />
+                  </Link>
+                )}
+                <div className="cart-info">
+                  {car ? <Link href={`/cars/${car.slug}`}><strong>{car.name}</strong></Link> : <strong>Модель снята с публикации</strong>}
+                  <p className="price">{car && canOrder(car) ? formatRub(car.priceRub) : 'Недоступна для заказа'}</p>
+                  <button className="remove" type="button" onClick={() => dispatch(removeCar(id))}>Удалить</button>
                 </div>
               </article>
             ))}
           </div>
-          {canCheckout && <h2>Итого {formatRub(total)}</h2>}
-          {!canCheckout ? <p>Удалите недоступные модели, чтобы оформить заказ.</p> : checkoutEnabled ? (
-            checkoutOpen
-              ? <CheckoutForm items={items.flatMap(({ car }) => car ? [{ id: car.id, priceRub: car.priceRub }] : [])} />
-              : <button className="primary" type="button" onClick={() => setCheckoutOpen(true)}>Оформить заказ</button>
-          ) : <p>Оформление временно недоступно.</p>}
+          <div className="cart-total">
+            {canCheckout && <><span>Итого</span><strong>{formatRub(total)}</strong></>}
+            {!canCheckout ? <p>Удалите недоступные модели, чтобы оформить заказ.</p> : checkoutEnabled ? (
+              !checkoutOpen && <button className="primary" type="button" onClick={() => setCheckoutOpen(true)}>Оформить заказ</button>
+            ) : <p>Оформление временно недоступно.</p>}
+          </div>
+          {canCheckout && checkoutEnabled && checkoutOpen && (
+            <CheckoutForm items={items.flatMap(({ car }) => car ? [{ id: car.id, priceRub: car.priceRub }] : [])} />
+          )}
         </>
       )}
     </div>
