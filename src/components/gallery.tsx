@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
+import { publicMediaUrl } from '@/lib/public-media-url';
 
 export function Gallery({ images, name }: { images: string[]; name: string }) {
   const [selected, setSelected] = useState(0);
@@ -47,7 +48,7 @@ export function Gallery({ images, name }: { images: string[]; name: string }) {
         onTouchCancel={() => { touch.current = null; }}
       >
         <Image
-          src={images[current]}
+          src={publicMediaUrl(images[current])}
           fill
           sizes="(max-width: 760px) 100vw, (max-width: 1400px) 80vw, 1100px"
           alt={`${name}, фото ${current + 1} из ${images.length}`}
@@ -73,7 +74,7 @@ export function Gallery({ images, name }: { images: string[]; name: string }) {
                 onClick={() => setSelected(index)}
                 className="thumb"
               >
-                <Image src={url} fill sizes="92px" className="real-photo" alt="" />
+                <Image src={publicMediaUrl(url)} fill sizes="92px" className="real-photo" alt="" />
               </button>
             ))}
           </div>

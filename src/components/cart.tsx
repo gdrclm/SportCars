@@ -7,6 +7,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { canOrder, formatRub, type Car } from '@/lib/catalog';
 import { removeCar, type RootState } from '@/store/store';
 import { CheckoutForm } from './checkout-form';
+import { publicMediaUrl } from '@/lib/public-media-url';
 
 export function Cart({ cars, checkoutEnabled }: { cars: Car[]; checkoutEnabled: boolean }) {
   const [checkoutOpen, setCheckoutOpen] = useState(false);
@@ -35,7 +36,7 @@ export function Cart({ cars, checkoutEnabled }: { cars: Car[]; checkoutEnabled: 
               <article key={id} className={car ? 'cart-item' : 'cart-item cart-item-unavailable'}>
                 {car && (
                   <Link href={`/cars/${car.slug}`} className="cart-photo car-media" aria-label={car.name}>
-                    <Image src={car.image} alt="" fill sizes="(max-width: 760px) 40vw, 220px" className="real-photo" />
+                    <Image src={publicMediaUrl(car.image)} alt="" fill sizes="(max-width: 760px) 40vw, 220px" className="real-photo" />
                   </Link>
                 )}
                 <div className="cart-info">

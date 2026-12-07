@@ -5,6 +5,7 @@ import { Gallery } from '@/components/gallery';
 import { StorefrontIcon } from '@/components/storefront-icon';
 import { availabilityLabels, formatRub, resolveCarSlug } from '@/lib/catalog';
 import { getStorefront } from '@/lib/storefront';
+import { publicMediaUrl } from '@/lib/public-media-url';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,7 +13,7 @@ function ProductVideo({ name, index, url, poster }: { name: string; index: numbe
   const label = `Видео ${index + 1}`;
   return (
     <div className="video-item">
-      {url ? <video controls playsInline preload="none" src={url} poster={poster} aria-label={`${name}, ${label.toLowerCase()}`} /> : (
+      {url ? <video controls playsInline preload="none" src={publicMediaUrl(url)} poster={poster ? publicMediaUrl(poster) : undefined} aria-label={`${name}, ${label.toLowerCase()}`} /> : (
         <div className="video-empty"><StorefrontIcon name="video" /><small>Видео ещё не добавлено</small></div>
       )}
       <div className="video-caption">{label}</div>
