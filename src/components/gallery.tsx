@@ -16,7 +16,7 @@ export function Gallery({ images, name }: { images: string[]; name: string }) {
 
   return (
     <div className="gallery">
-      <div className="gallery-stage">
+      <div className={hasGallery ? "gallery-stage gallery-stage-with-navigation" : "gallery-stage"}>
         {hasGallery && <button type="button" onClick={() => change(-1)} aria-label="Предыдущий кадр">‹</button>}
         <Image
           src={images[current]}
