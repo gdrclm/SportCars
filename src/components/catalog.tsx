@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { getDisplayPrice } from '@/lib/catalog';
 import { CarCard, type CatalogCar } from './car-card';
 import { StorefrontIcon } from './storefront-icon';
 import { useStorefrontUI } from './storefront-ui';
@@ -9,9 +10,11 @@ type Sort = 'default' | 'name' | 'price-asc' | 'price-desc';
 const names = new Intl.Collator('ru', { numeric: true });
 
 function comparePrice(first: CatalogCar, second: CatalogCar, direction: number) {
-  if (first.priceRub <= 0) return second.priceRub <= 0 ? 0 : 1;
-  if (second.priceRub <= 0) return -1;
-  return (first.priceRub - second.priceRub) * direction;
+  const firstPrice = getDisplayPrice(first);
+  const secondPrice = getDisplayPrice(second);
+  if (!firstPrice) return secondPrice ? 1 : 0;
+  if (!secondPrice) return -1;
+  return (firstPrice - secondPrice) * direction;
 }
 
 export function Catalog({ cars }: { cars: CatalogCar[] }) {
@@ -32,7 +35,7 @@ export function Catalog({ cars }: { cars: CatalogCar[] }) {
   if (sort === 'name') results.sort((first, second) => names.compare(first.name, second.name));
   if (sort === 'price-asc') results.sort((first, second) => comparePrice(first, second, 1));
   if (sort === 'price-desc') results.sort((first, second) => comparePrice(first, second, -1));
-  const priceSortingAvailable = cars.some(car => car.priceRub > 0);
+  const priceSortingAvailable = cars.some(car => getDisplayPrice(car) > 0);
 
   function reset() {
     setQuery('');

@@ -1,12 +1,14 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { AddCar } from './add-car';
-import type { Car } from '@/lib/catalog';
+import { formatRub, getDisplayPrice, type Car } from '@/lib/catalog';
 import { publicMediaUrl } from '@/lib/public-media-url';
 
-export type CatalogCar = Pick<Car, 'id' | 'slug' | 'name' | 'tagline' | 'image' | 'status' | 'priceRub'>;
+export type CatalogCar = Pick<Car, 'id' | 'slug' | 'name' | 'tagline' | 'image' | 'status' | 'priceRub' | 'priceEstimateRub'>;
 
 export function CarCard({ car, priority }: { car: CatalogCar; priority?: boolean }) {
+  const price = getDisplayPrice(car);
+
   return (
     <article className="car-card simple-card">
       <Link href={`/cars/${car.slug}`} className="car-link">
@@ -22,6 +24,12 @@ export function CarCard({ car, priority }: { car: CatalogCar; priority?: boolean
         </div>
         <h2>{car.name}</h2>
       </Link>
+      {price > 0 && (
+        <p className="catalog-price">
+          {car.priceRub <= 0 && <span className="price-label">Ориентировочная цена</span>}
+          <strong>{formatRub(price)}</strong>
+        </p>
+      )}
       <div className="card-action"><AddCar car={car} /></div>
     </article>
   );

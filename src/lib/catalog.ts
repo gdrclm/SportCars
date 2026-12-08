@@ -6,6 +6,7 @@ export type Car = {
   name: string;
   tagline: string;
   priceRub: number;
+  priceEstimateRub?: number;
   status: 'IN_STOCK' | 'PREORDER' | 'RESERVED' | 'UNAVAILABLE';
   image: string;
   gallery: string[];
@@ -14,7 +15,7 @@ export type Car = {
   description: string;
 };
 
-export type CatalogContent = Pick<Car, 'slug' | 'name' | 'tagline' | 'description' | 'specs'> & {
+export type CatalogContent = Pick<Car, 'slug' | 'name' | 'tagline' | 'description' | 'specs' | 'priceEstimateRub'> & {
   photos: string[];
   videos?: string[];
 };
@@ -28,6 +29,7 @@ export const catalogContent: CatalogContent[] = content.map(({ specs, ...entry }
 export const catalogSlots = [
   { id: 'car-01', slug: 'ghost-rabbit-gr1', oldSlug: 'gt-cup-r', oldName: 'GT CUP R' },
   { id: 'car-02', slug: 'ghost-rabbit-gr2-pro', oldSlug: 'track-s', oldName: 'TRACK S' },
+  { id: 'car-03', slug: 'cinemover-master', oldSlug: 'prototype-x', oldName: 'PROTOTYPE X' },
 ];
 
 export const cars: Car[] = catalogSlots.map(({ id, slug }) => {
@@ -46,6 +48,10 @@ export const formatRub = (value: number) => new Intl.NumberFormat('ru-RU', {
   currency: 'RUB',
   maximumFractionDigits: 0,
 }).format(value);
+
+export function getDisplayPrice(car: Pick<Car, 'priceRub' | 'priceEstimateRub'>) {
+  return car.priceRub > 0 ? car.priceRub : car.priceEstimateRub ?? 0;
+}
 
 export const availabilityLabels: Record<Car['status'], string> = {
   IN_STOCK: 'В наличии',

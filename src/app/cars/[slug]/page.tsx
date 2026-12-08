@@ -3,7 +3,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { AddCar } from '@/components/add-car';
 import { Gallery } from '@/components/gallery';
 import { StorefrontIcon } from '@/components/storefront-icon';
-import { availabilityLabels, formatRub, resolveCarSlug } from '@/lib/catalog';
+import { availabilityLabels, formatRub, getDisplayPrice, resolveCarSlug } from '@/lib/catalog';
 import { getStorefront } from '@/lib/storefront';
 import { publicMediaUrl } from '@/lib/public-media-url';
 
@@ -27,6 +27,7 @@ export default async function CarPage({ params }: { params: Promise<{ slug: stri
   const car = (await getStorefront()).find(car => car.slug === canonical);
   if (!car) notFound();
   if (slug !== canonical) permanentRedirect(`/cars/${canonical}`);
+  const price = getDisplayPrice(car);
 
   return (
     <div className="product-page">
@@ -39,7 +40,8 @@ export default async function CarPage({ params }: { params: Promise<{ slug: stri
       <div className="detail-actions">
         <div className="price">
           {car.priceRub > 0 && <span className="price-label">{availabilityLabels[car.status]}</span>}
-          {car.priceRub > 0 ? formatRub(car.priceRub) : 'Цена уточняется'}
+          {car.priceRub <= 0 && price > 0 && <span className="price-label">Ориентировочная цена</span>}
+          {price > 0 ? formatRub(price) : 'Цена уточняется'}
         </div>
         <AddCar car={car} />
       </div>

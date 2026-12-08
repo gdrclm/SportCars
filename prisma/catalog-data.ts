@@ -14,6 +14,7 @@ const catalogFile = z.array(z.object({
   name: z.string().trim().min(1).max(120),
   tagline: z.string().trim().min(1).max(160),
   description: z.string().trim().min(1).max(1400),
+  priceEstimateRub: z.number().int().positive().max(2_147_483_647).optional(),
   specs: z.record(z.string().trim().min(1), z.string().trim().min(1).max(300)),
   photos: z.array(z.string().regex(photoUrl)).min(1).refine(unique, 'Укажите каждое фото один раз.'),
   videos: z.array(z.string().regex(videoUrl)).refine(unique, 'Укажите каждое видео один раз.').optional(),

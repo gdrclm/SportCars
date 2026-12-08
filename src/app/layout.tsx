@@ -6,7 +6,7 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: 'REDLINE MOTORSPORT — радиоуправляемые автомобили',
-  description: 'Каталог радиоуправляемых моделей Ghost Rabbit в масштабе 1:5',
+  description: 'Каталог радиоуправляемых внедорожников Ghost Rabbit и платформы для киносъёмки CineMover Master',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

@@ -30,6 +30,7 @@ export async function getStorefront(): Promise<Car[]> {
       description: true,
       status: true,
       priceRub: true,
+      priceEstimateRub: true,
       specs: true,
       media: {
         where: { type: { in: ['IMAGE', 'VIDEO'] } },
@@ -53,6 +54,7 @@ export async function getStorefront(): Promise<Car[]> {
       description: product.description,
       status: product.status,
       priceRub: product.priceRub,
+      priceEstimateRub: product.priceEstimateRub ?? undefined,
       specs: specs.success ? specs.data : car.specs,
       image: photos[0] ?? car.image,
       gallery: photos.length ? photos : car.gallery,

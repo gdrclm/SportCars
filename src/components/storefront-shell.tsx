@@ -136,7 +136,7 @@ export function StorefrontShell({ children }: { children: ReactNode }) {
     setCanShare(typeof navigator.share === 'function');
     setRequestText(drafts.current.get(model ?? '') ?? (model
       ? `Здравствуйте! Интересует ${model}. Подскажите, пожалуйста, цену, наличие и условия покупки.`
-      : 'Здравствуйте! Хотел бы уточнить информацию о моделях Ghost Rabbit и комплектующих.'));
+      : 'Здравствуйте! Хотел бы уточнить информацию о моделях и комплектующих.'));
     contact.current?.showModal();
     setContactOpen(true);
   }
