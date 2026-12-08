@@ -9,6 +9,8 @@ const shapes = {
   battery: <><rect x="3" y="7" width="17" height="12" rx="2" /><path d="M20 11h2v4h-2M8 11v4m-2-2h4m4 0h3M6 7V4m11 3V4" /></>,
   mail: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></>,
   video: <><rect x="3" y="5" width="13" height="14" rx="2" /><path d="m16 10 5-3v10l-5-3" /></>,
+  fullscreen: <path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5" />,
+  exitFullscreen: <path d="M4 9h5V4m6 0v5h5M9 20v-5H4m11 5v-5h5" />,
   close: <path d="m6 6 12 12M6 18 18 6" />,
   send: <path d="m3 10 18-7-6 18-4-7-8-4Zm8 4L21 3" />,
   phone: <path d="M7 3 4 5c-2 7 8 17 15 15l2-3-5-3-2 2c-3-1-5-3-6-6l2-2z" />,

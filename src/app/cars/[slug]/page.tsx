@@ -2,24 +2,11 @@ import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { AddCar } from '@/components/add-car';
 import { Gallery } from '@/components/gallery';
-import { StorefrontIcon } from '@/components/storefront-icon';
+import { ProductVideos } from '@/components/product-videos';
 import { availabilityLabels, formatRub, getDisplayPrice, resolveCarSlug } from '@/lib/catalog';
 import { getStorefront } from '@/lib/storefront';
-import { publicMediaUrl } from '@/lib/public-media-url';
 
 export const dynamic = 'force-dynamic';
-
-function ProductVideo({ name, index, url, poster }: { name: string; index: number; url?: string; poster?: string }) {
-  const label = `Видео ${index + 1}`;
-  return (
-    <div className="video-item">
-      {url ? <video controls playsInline preload="none" src={publicMediaUrl(url)} poster={poster ? publicMediaUrl(poster) : undefined} aria-label={`${name}, ${label.toLowerCase()}`} /> : (
-        <div className="video-empty"><StorefrontIcon name="video" /><small>Видео ещё не добавлено</small></div>
-      )}
-      <div className="video-caption">{label}</div>
-    </div>
-  );
-}
 
 export default async function CarPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -45,20 +32,12 @@ export default async function CarPage({ params }: { params: Promise<{ slug: stri
         </div>
         <AddCar car={car} />
       </div>
-      <section className="detail-section" id="video" aria-labelledby="video-title">
-        <h2 id="video-title">Видео</h2>
-        <div className="videos-row">
-          {[0, 1].map(index => <ProductVideo key={index} name={car.name} url={car.videoUrls[index]} poster={car.gallery[index] ?? car.image} index={index} />)}
-        </div>
-        {car.videoUrls.length > 2 && (
-          <details className="more-videos">
-            <summary>Ещё видео ({car.videoUrls.length - 2})</summary>
-            <div className="videos-row">
-              {car.videoUrls.slice(2).map((url, index) => <ProductVideo key={url} name={car.name} url={url} index={index + 2} />)}
-            </div>
-          </details>
-        )}
-      </section>
+      <ProductVideos
+        key={car.slug}
+        name={car.name}
+        videos={car.videoUrls}
+        posters={[car.gallery[0] ?? car.image, car.gallery[1] ?? car.image]}
+      />
       <section className="detail-section">
         <h2>Характеристики</h2>
         <dl className="spec-list">

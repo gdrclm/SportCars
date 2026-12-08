@@ -351,14 +351,31 @@ button:disabled { opacity: .48; cursor: not-allowed; }
 .detail-section p { color: #c8c3c3; line-height: 1.7; }
 .videos-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .video-item { min-width: 0; }
-.video-item video, .video-empty {
+.video-preview, .video-empty {
   width: 100%;
   aspect-ratio: 16 / 9;
   border: 1px solid #302929;
   border-radius: 8px;
   background: var(--texture), radial-gradient(ellipse, #282323, #101010 78%);
 }
-.video-item video { display: block; }
+.video-preview { position: relative; display: block; overflow: hidden; padding: 0; }
+.video-preview img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.video-preview-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid #fff9;
+  border-radius: 50%;
+  background: #100b0bdb;
+  color: #fff;
+  transition: background-color 140ms ease;
+}
+.video-preview:is(:hover, :focus-visible) .video-preview-play { background: #ac1623; }
 .video-empty { display: grid; place-content: center; justify-items: center; gap: 6px; text-align: center; color: #b2a7a7; }
 .video-empty .storefront-icon { width: 35px; height: 35px; color: #dfb5b5; }
 .video-empty small { padding-inline: 4px; font-size: 11px; }
@@ -366,6 +383,58 @@ button:disabled { opacity: .48; cursor: not-allowed; }
 .more-videos { margin-top: 8px; }
 .more-videos summary { cursor: pointer; color: #ff777a; width: fit-content; padding-block: 4px; }
 .more-videos .videos-row { margin-top: 12px; }
+
+body:has(.video-dialog[open]) { overflow: hidden; }
+.video-dialog {
+  width: min(1040px, calc(100% - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 16px);
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid #432929;
+  border-radius: 12px;
+  background: #0b0b0b;
+  color: var(--ink);
+}
+.video-dialog::backdrop { background: #000d; }
+.video-player { display: flex; flex-direction: column; max-height: calc(100dvh - 18px); background: #0b0b0b; }
+.video-player-header, .video-player-actions { display: flex; flex: none; align-items: center; gap: 8px; padding: 9px 14px; }
+.video-player-header { justify-content: space-between; }
+.video-player-header h3 { margin: 0; font-size: 19px; }
+.video-player-header span { color: #bdb5b5; font-size: 12px; }
+.video-screen { height: min(64dvh, 570px); min-height: 0; background: #000; }
+.video-screen video { display: block; width: 100%; height: 100%; object-fit: contain; }
+.video-player-button {
+  flex: none;
+  min-height: 44px;
+  padding: 0 11px;
+  border: 1px solid #523739;
+  border-radius: 7px;
+  background: #211719;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.video-player-button:not(:disabled):hover { background: #552025; }
+.video-player-button:disabled { opacity: .48; cursor: default; }
+.video-fullscreen { display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin-left: auto; }
+.video-fullscreen .storefront-icon { width: 17px; height: 17px; }
+.video-dialog[data-expanded='true'] {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+.video-player:fullscreen, .video-dialog[data-expanded='true'] .video-player { width: 100%; height: 100%; max-height: none; }
+.video-player:fullscreen .video-screen, .video-dialog[data-expanded='true'] .video-screen { flex: 1; height: auto; }
+.video-dialog[data-expanded='true'] .video-player-header { padding-top: max(9px, env(safe-area-inset-top)); }
+.video-dialog[data-expanded='true'] .video-player-actions { padding-bottom: max(9px, env(safe-area-inset-bottom)); }
+
 .spec-list { margin: 0; }
 .spec-list > div { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 14px 0; border-bottom: 1px solid #262222; }
 .spec-list dt { color: #b9b5b5; }
@@ -665,6 +734,7 @@ button:disabled { opacity: .48; cursor: not-allowed; }
   .video-empty small { font-size: 10px; }
   .video-empty .storefront-icon { width: 26px; height: 26px; }
   .video-caption { font-size: 12px; }
+  .video-player-header, .video-player-actions { padding-inline: 8px; }
   .spec-list > div { gap: 10px; font-size: 14px; }
   .cart-item { gap: 12px; grid-template-columns: 40% minmax(0, 1fr); }
   .cart-info strong { font-size: 20px; }
