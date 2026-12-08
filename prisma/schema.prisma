@@ -86,4 +86,5 @@ model GuestCheckout {
   contractBody       String
   acknowledgedAt     DateTime?
   acknowledgedDigest String?
+  demoPaidAt          DateTime?
 }

@@ -11,21 +11,21 @@ export function AddCar({ car }: { car: Pick<Car, 'id' | 'name' | 'priceRub' | 'p
   const router = useRouter();
   const inCart = useSelector((state: RootState) => state.cart.ids.includes(car.id));
   const { openContact } = useStorefrontUI();
-
-  if (!canOrder(car)) {
-    return (
-      <button type="button" className="primary buy" onClick={() => openContact(car.name)}>
-        {car.priceRub > 0 ? 'Уточнить наличие' : car.priceEstimateRub ? 'Уточнить цену' : 'Узнать цену'}
-      </button>
-    );
-  }
+  const orderable = canOrder(car);
 
   return (
-    <button type="button" className="primary buy" onClick={() => {
-      if (!inCart) dispatch(addCar(car.id));
-      router.push('/cart');
-    }}>
-      {inCart ? 'В корзине' : 'Купить'}
-    </button>
+    <div className="purchase-actions">
+      <button type="button" className="primary buy" onClick={() => {
+        if (!inCart) dispatch(addCar(car.id));
+        if (inCart || orderable) router.push('/cart');
+      }}>
+        {inCart ? 'В корзине' : orderable ? 'Купить' : 'В корзину'}
+      </button>
+      {!orderable && (
+        <button type="button" className="secondary ask-price" onClick={() => openContact(car.name)}>
+          {car.priceRub > 0 ? 'Уточнить наличие' : car.priceEstimateRub ? 'Уточнить цену' : 'Узнать цену'}
+        </button>
+      )}
+    </div>
   );
 }

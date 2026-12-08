@@ -4,18 +4,21 @@ import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useDispatch, useSelector } from 'react-redux';
-import { canOrder, formatRub, type Car } from '@/lib/catalog';
+import { canOrder, formatRub, getDisplayPrice, type Car } from '@/lib/catalog';
 import { removeCar, type RootState } from '@/store/store';
 import { CheckoutForm } from './checkout-form';
+import { useStorefrontUI } from './storefront-ui';
 import { publicMediaUrl } from '@/lib/public-media-url';
 
 export function Cart({ cars, checkoutEnabled }: { cars: Car[]; checkoutEnabled: boolean }) {
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const ids = useSelector((state: RootState) => state.cart.ids);
   const dispatch = useDispatch();
+  const { openOrderRequest } = useStorefrontUI();
   const items = ids.map(id => ({ id, car: cars.find(car => car.id === id) }));
-  const total = items.reduce((sum, { car }) => sum + (car?.priceRub ?? 0), 0);
-  const canCheckout = items.every(({ car }) => car && canOrder(car));
+  const selected = items.flatMap(({ car }) => car ? [car] : []);
+  const canCheckout = selected.length === ids.length && selected.every(canOrder);
+  const total = selected.reduce((sum, car) => sum + car.priceRub, 0);
 
   return (
     <div className="cart-page">
@@ -41,7 +44,7 @@ export function Cart({ cars, checkoutEnabled }: { cars: Car[]; checkoutEnabled: 
                 )}
                 <div className="cart-info">
                   {car ? <Link href={`/cars/${car.slug}`}><strong>{car.name}</strong></Link> : <strong>Модель снята с публикации</strong>}
-                  <p className="price">{car && canOrder(car) ? formatRub(car.priceRub) : 'Недоступна для заказа'}</p>
+                  {car && <CartPrice car={car} />}
                   <button className="remove" type="button" onClick={() => dispatch(removeCar(id))}>Удалить</button>
                 </div>
               </article>
@@ -49,15 +52,30 @@ export function Cart({ cars, checkoutEnabled }: { cars: Car[]; checkoutEnabled: 
           </div>
           <div className="cart-total">
             {canCheckout && <><span>Итого</span><strong>{formatRub(total)}</strong></>}
-            {!canCheckout ? <p>Удалите недоступные модели, чтобы оформить заказ.</p> : checkoutEnabled ? (
+            {canCheckout && checkoutEnabled ? (
               !checkoutOpen && <button className="primary" type="button" onClick={() => setCheckoutOpen(true)}>Оформить заказ</button>
-            ) : <p>Оформление временно недоступно.</p>}
+            ) : selected.length > 0 && (
+              <>
+                <p>Уточните у продавца наличие, итоговую стоимость и условия покупки.</p>
+                <button className="primary" type="button" onClick={() => openOrderRequest(selected.map(car => car.name))}>Подготовить заявку</button>
+              </>
+            )}
           </div>
           {canCheckout && checkoutEnabled && checkoutOpen && (
-            <CheckoutForm items={items.flatMap(({ car }) => car ? [{ id: car.id, priceRub: car.priceRub }] : [])} />
+            <CheckoutForm items={selected.map(({ id, priceRub }) => ({ id, priceRub }))} />
           )}
         </>
       )}
     </div>
+  );
+}
+
+function CartPrice({ car }: { car: Car }) {
+  if (canOrder(car)) return <p className="price">{formatRub(car.priceRub)}</p>;
+  const estimate = getDisplayPrice(car);
+  return (
+    <p className="price">
+      {estimate > 0 ? <><span className="price-label">Ориентировочная цена</span>{formatRub(estimate)}</> : 'Цена по запросу'}
+    </p>
   );
 }

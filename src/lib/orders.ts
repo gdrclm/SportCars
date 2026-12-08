@@ -140,6 +140,7 @@ export async function getGuestOrder(number: string) {
     contractBody: checkout.contractBody,
     acknowledgedAt: checkout.acknowledgedAt,
     acknowledgedDigest: checkout.acknowledgedDigest,
+    demoPaidAt: checkout.demoPaidAt,
     totalRub: checkout.order.items.reduce((sum, item) => sum + item.priceSnapshotRub * item.quantity, 0),
   };
 }

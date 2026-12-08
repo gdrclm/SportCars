@@ -106,7 +106,7 @@ export function CheckoutForm({ items }: { items: Item[] }) {
             {label}
           </label>
         ))}
-        <p className="muted">Карта и СБП сохраняются как выбор для демонстрации.</p>
+        <p className="muted">Тестовая оплата доступна после подтверждения договора.</p>
       </fieldset>
       <label className="check-label">
         <input type="checkbox" name="demoConsent" required disabled={pending} />

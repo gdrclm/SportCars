@@ -9,12 +9,24 @@ import { StorefrontIcon } from './storefront-icon';
 import { StorefrontUI } from './storefront-ui';
 
 const mobileQuery = '(max-width: 760px)';
+const telegramName = process.env.NEXT_PUBLIC_SPORTCARS_SELLER_TELEGRAM?.trim().replace(/^@/, '');
+const sellerEmail = process.env.NEXT_PUBLIC_SPORTCARS_SELLER_EMAIL?.trim();
+const telegram = telegramName && /^[a-z][a-z0-9_]{3,30}[a-z0-9]$/i.test(telegramName) ? telegramName : '';
+const email = sellerEmail && /^[^\s@?&#/]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(sellerEmail) ? sellerEmail : '';
 const navigation = [
   { href: '/', label: 'Автомобили', icon: 'car' },
   { href: '/accessories/parts', label: 'Запчасти', icon: 'tool' },
   { href: '/accessories/batteries', label: 'Аккумуляторы', icon: 'battery' },
   { href: '/cart', label: 'Корзина', icon: 'cart' },
 ] as const;
+
+type ContactRequest = {
+  key: string;
+  title: string;
+  model?: string;
+  channel?: string;
+  text: string;
+};
 
 function Navigation({ pathname, onNavigate, onContact }: {
   pathname: string;
@@ -60,8 +72,7 @@ export function StorefrontShell({ children }: { children: ReactNode }) {
   const drafts = useRef(new Map<string, string>());
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [contactModel, setContactModel] = useState('');
-  const [contactChannel, setContactChannel] = useState('');
+  const [contactRequest, setContactRequest] = useState<ContactRequest>();
   const [requestText, setRequestText] = useState('');
   const [requestStatus, setRequestStatus] = useState('');
   const [contactOpen, setContactOpen] = useState(false);
@@ -129,14 +140,36 @@ export function StorefrontShell({ children }: { children: ReactNode }) {
   }
 
   function openContact(model?: string, channel?: string) {
+    showContact({
+      key: `model:${model ?? ''}`,
+      title: model ? 'Запрос по модели' : 'Связаться с продавцом',
+      model,
+      channel,
+      text: model
+        ? `Здравствуйте! Интересует ${model}. Подскажите, пожалуйста, цену, наличие и условия покупки.`
+        : 'Здравствуйте! Хотел бы уточнить информацию о моделях и комплектующих.',
+    });
+  }
+
+  function openOrderRequest(models: string[]) {
+    showContact({
+      key: `cart:${JSON.stringify([...models].sort())}`,
+      title: 'Заявка на покупку',
+      text: [
+        'Здравствуйте! Хочу купить следующие модели:',
+        ...models.map(model => `• ${model} — 1 шт.`),
+        '',
+        'Подскажите, пожалуйста, наличие, итоговую стоимость с доставкой и как получить счёт и договор.',
+      ].join('\n'),
+    });
+  }
+
+  function showContact(request: ContactRequest) {
     closeDrawer();
-    setContactModel(model ?? '');
-    setContactChannel(channel ?? '');
+    setContactRequest(request);
     setRequestStatus('');
     setCanShare(typeof navigator.share === 'function');
-    setRequestText(drafts.current.get(model ?? '') ?? (model
-      ? `Здравствуйте! Интересует ${model}. Подскажите, пожалуйста, цену, наличие и условия покупки.`
-      : 'Здравствуйте! Хотел бы уточнить информацию о моделях и комплектующих.'));
+    setRequestText(drafts.current.get(request.key) ?? request.text);
     contact.current?.showModal();
     setContactOpen(true);
   }
@@ -166,8 +199,18 @@ export function StorefrontShell({ children }: { children: ReactNode }) {
     if (event.target === event.currentTarget) event.currentTarget.close();
   }
 
+  const channel = contactRequest?.channel;
+  const useTelegram = telegram && (!channel || channel === 'Telegram');
+  const useEmail = email && (!channel || channel === 'Почта');
+  const draft = encodeURIComponent(requestText.trim());
+  const destination = useTelegram
+    ? { href: `https://t.me/${telegram}?text=${draft}`, label: 'Открыть Telegram' }
+    : useEmail
+      ? { href: `mailto:${encodeURIComponent(email).replace('%40', '@')}?subject=${encodeURIComponent(contactRequest?.title ?? 'Запрос SportCars')}&body=${draft}`, label: 'Открыть почту' }
+      : null;
+
   return (
-    <StorefrontUI.Provider value={{ searchOpen, openContact }}>
+    <StorefrontUI.Provider value={{ searchOpen, openContact, openOrderRequest }}>
       <header className="top">
         <button
           type="button"
@@ -237,28 +280,33 @@ export function StorefrontShell({ children }: { children: ReactNode }) {
         }}
       >
         <header className="contact-header">
-          <h2 id="contact-title">{contactModel ? 'Запрос по модели' : 'Связаться с продавцом'}</h2>
-          {contactModel && <p className="contact-model">{contactModel}</p>}
+          <h2 id="contact-title">{contactRequest?.title ?? 'Связаться с продавцом'}</h2>
+          {contactRequest?.model && <p className="contact-model">{contactRequest.model}</p>}
           <button autoFocus className="iconbtn dialog-close" type="button" aria-label="Закрыть" onClick={() => contact.current?.close()}>
             <StorefrontIcon name="close" />
           </button>
         </header>
         <div className="contact-body">
           <p className="contact-note">
-            {contactChannel ? `Контакт для канала «${contactChannel}» пока не указан.` : 'Подготовьте запрос для отправки продавцу в мессенджере.'}
+            {destination
+              ? 'Проверьте текст и откройте приложение, чтобы отправить запрос.'
+              : channel ? `Контакт для канала «${channel}» пока не указан.` : 'Подготовьте запрос для отправки продавцу в мессенджере.'}
           </p>
           <label htmlFor="contact-message">Сообщение</label>
           <textarea id="contact-message" ref={message} value={requestText} onChange={event => {
             const text = event.target.value;
-            drafts.current.set(contactModel, text);
+            if (contactRequest) drafts.current.set(contactRequest.key, text);
             setRequestText(text);
             setRequestStatus('');
           }} />
         </div>
         <div className="contact-footer">
           <div className="contact-actions">
-            <button type="button" className="primary" aria-label="Скопировать запрос" onClick={copyRequest} disabled={!requestText.trim()}>Скопировать</button>
-            {canShare && <button type="button" className="secondary" onClick={shareRequest} disabled={!requestText.trim()}>Поделиться</button>}
+            {destination && requestText.trim() && (
+              <a className="primary" href={destination.href} target={useTelegram ? '_blank' : undefined} rel={useTelegram ? 'noreferrer' : undefined}>{destination.label}</a>
+            )}
+            <button type="button" className={destination ? 'secondary' : 'primary'} aria-label="Скопировать запрос" onClick={copyRequest} disabled={!requestText.trim()}>Скопировать</button>
+            {!destination && canShare && <button type="button" className="secondary" onClick={shareRequest} disabled={!requestText.trim()}>Поделиться</button>}
           </div>
           <p className="copy-status" role="status">{requestStatus}</p>
         </div>
