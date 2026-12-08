@@ -28,18 +28,21 @@ enum PaymentMethod {
 }
 
 model Product {
-  id          String         @id @default(cuid())
-  slug        String         @unique
-  name        String
-  description String         @default("")
-  category    String         @default("CAR")
-  priceRub    Int
-  status      Availability   @default(PREORDER)
-  published   Boolean        @default(false)
-  createdAt   DateTime       @default(now())
-  updatedAt   DateTime       @updatedAt
-  media       ProductMedia[]
-  orderItems  OrderItem[]
+  id               String         @id @default(cuid())
+  slug             String         @unique
+  name             String
+  tagline          String?
+  specs            Json?
+  description      String         @default("")
+  category         String         @default("CAR")
+  priceRub         Int
+  priceEstimateRub Int?
+  status           Availability   @default(PREORDER)
+  published        Boolean        @default(false)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  media            ProductMedia[]
+  orderItems       OrderItem[]
 }
 
 model ProductMedia {

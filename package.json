@@ -5,11 +5,13 @@
   "scripts": {
     "dev": "next dev",
     "build": "prisma generate && next build",
+    "build:pages": "node scripts/build-pages.mjs",
     "start": "next start",
     "lint": "tsc --noEmit",
     "test": "vitest run",
     "db:push": "prisma db push",
-    "db:seed": "tsx prisma/seed.ts"
+    "db:seed": "tsx prisma/seed.ts",
+    "db:import-catalog": "tsx prisma/import-catalog.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.3.0",
